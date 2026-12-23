@@ -7,12 +7,23 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class nvr extends BaseModel
 {
     use HasUuids;
+
     protected $table = 'nvr';
     protected $guarded = [];
     public $timestamps = false;
 
-    public function section()
+    public function manufacturer()
     {
-        return  $this->belongsTo('App\Http\Model\section', "section_id", "id");
+        return $this->belongsTo(manufacturer::class, 'manufacturer_id', 'id');
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(location::class, 'location_id', 'id');
+    }
+
+    public function cameras()
+    {
+        return $this->hasMany(camera::class, 'nvr_id', 'id');
     }
 }

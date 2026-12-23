@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000/",
+            "url": "https://vms.camlytix.ai/admin/",
             "description": "Main API Server"
         }
     ],
@@ -328,12 +328,18 @@
                         "application/json": {
                             "schema": {
                                 "required": [
+                                    "branch_id",
                                     "name",
                                     "description",
                                     "display_order",
                                     "created_by_id"
                                 ],
                                 "properties": {
+                                    "branch_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": ""
+                                    },
                                     "name": {
                                         "type": "string",
                                         "format": "string",
@@ -369,12 +375,17 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "status": {
-                                            "type": "integer",
-                                            "example": ""
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
                                         },
-                                        "data": {
-                                            "type": "object"
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
                                         }
                                     },
                                     "type": "object"
@@ -404,6 +415,7 @@
                             "schema": {
                                 "required": [
                                     "id",
+                                    "branch_id",
                                     "name",
                                     "description",
                                     "display_order",
@@ -412,7 +424,12 @@
                                 "properties": {
                                     "id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
+                                        "example": ""
+                                    },
+                                    "branch_id": {
+                                        "type": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
                                     "name": {
@@ -429,7 +446,7 @@
                                     "display_order": {
                                         "type": "integer",
                                         "format": "int64",
-                                        "example": "",
+                                        "example": 1,
                                         "nullable": true
                                     },
                                     "updated_by_id": {
@@ -473,6 +490,474 @@
                         "name": "id",
                         "in": "path",
                         "description": "Block ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/BranchList": {
+            "get": {
+                "tags": [
+                    "Branch"
+                ],
+                "summary": "Get list of all Branches",
+                "operationId": "011054092b26fdc9557a473f366815e6",
+                "responses": {
+                    "200": {
+                        "description": "List of Branches"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/BranchById/{id}": {
+            "get": {
+                "tags": [
+                    "Branch"
+                ],
+                "summary": "Get Branch by ID",
+                "operationId": "aab61f0f97d0a9c26b46131f205c5e44",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Branch ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Branch data"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/BranchInsert": {
+            "post": {
+                "tags": [
+                    "Branch"
+                ],
+                "summary": "Insert a new Branch",
+                "description": "BranchInsert",
+                "operationId": "BranchInsert",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "code",
+                                    "display_order",
+                                    "created_by_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "created_by_id": {
+                                        "type": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
+                                        },
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/BranchUpdate": {
+            "put": {
+                "tags": [
+                    "Branch"
+                ],
+                "summary": "Update an existing Branch",
+                "operationId": "24a1ae5b22dd18ff9530e53d1722a3b5",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "code",
+                                    "display_order",
+                                    "updated_by_id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "updated_by_id": {
+                                        "type": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/BranchDelete/{id}": {
+            "delete": {
+                "tags": [
+                    "Branch"
+                ],
+                "summary": "Delete a Branch by ID",
+                "operationId": "962a9f2c496600ff5182f54d301824b3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Branch ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraCategoryList": {
+            "get": {
+                "tags": [
+                    "CameraCategory"
+                ],
+                "summary": "Get list of all CameraCategorys",
+                "operationId": "c8cb3da0744a45b5dad750d585092735",
+                "responses": {
+                    "200": {
+                        "description": "List of CameraCategorys"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraCategoryById/{id}": {
+            "get": {
+                "tags": [
+                    "CameraCategory"
+                ],
+                "summary": "Get CameraCategory by ID",
+                "operationId": "4552b8e73c747c4e4119ef53262b1d39",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CameraCategory ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CameraCategory data"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraCategoryInsert": {
+            "post": {
+                "tags": [
+                    "CameraCategory"
+                ],
+                "summary": "Insert a new CameraCategory",
+                "description": "CameraCategoryInsert",
+                "operationId": "CameraCategoryInsert",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "is_worked_hours",
+                                    "created_by_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": ""
+                                    },
+                                    "is_worked_hours": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "created_by_id": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": ""
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraCategoryUpdate": {
+            "put": {
+                "tags": [
+                    "CameraCategory"
+                ],
+                "summary": "Update an existing CameraCategory",
+                "operationId": "5e6922692afe0be1353cd9ad3796142d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "is_worked_hours",
+                                    "updated_by_id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": ""
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": ""
+                                    },
+                                    "is_worked_hours": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "updated_by_id": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraCategoryDelete/{id}": {
+            "delete": {
+                "tags": [
+                    "CameraCategory"
+                ],
+                "summary": "Delete a CameraCategory by ID",
+                "operationId": "c0ab8db0efa131ed722e46548055f861",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CameraCategory ID",
                         "required": true,
                         "schema": {
                             "type": "string",
@@ -563,7 +1048,7 @@
                     "Camera"
                 ],
                 "summary": "Insert a new Camera",
-                "description": "CameraInsert",
+                "description": "CameraInsert. IP address is fetched from the selected NVR.",
                 "operationId": "CameraInsert",
                 "requestBody": {
                     "required": true,
@@ -571,136 +1056,84 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "section_id",
+                                    "name",
                                     "nvr_id",
-                                    "department_id",
-                                    "asset_no",
-                                    "serial_number",
-                                    "type",
-                                    "model",
-                                    "model_name",
-                                    "ip_address",
-                                    "port",
-                                    "manufacturer",
-                                    "vendor",
-                                    "instance_url",
-                                    "stream_url",
-                                    "longitude",
-                                    "latitude",
-                                    "install_date",
-                                    "last_working_on",
-                                    "is_working",
-                                    "display_order",
                                     "created_by_id"
                                 ],
                                 "properties": {
-                                    "section_id": {
+                                    "name": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "nvr_id": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "department_id": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "asset_no": {
-                                        "type": "string",
-                                        "format": "string",
                                         "example": ""
                                     },
                                     "serial_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "type": {
+                                    "model_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "model": {
+                                    "manufacturer_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "model_name": {
+                                    "branch_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "ip_address": {
+                                    "nvr_id": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
+                                        "format": "uuid",
+                                        "example": ""
                                     },
                                     "port": {
                                         "type": "integer",
-                                        "format": "int64",
-                                        "example": "80",
+                                        "example": 554,
                                         "nullable": true
                                     },
-                                    "manufacturer": {
+                                    "camera_type": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "vendor": {
+                                    "location_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "instance_url": {
+                                    "installed_date": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "date",
+                                        "example": "2026-01-15",
+                                        "nullable": true
+                                    },
+                                    "streaming_type": {
+                                        "type": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "stream_url": {
+                                    "streaming_url": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
-                                    },
-                                    "longitude": {
-                                        "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "latitude": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": "",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 11.0168,
                                         "nullable": true
                                     },
-                                    "install_date": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2025-01-15",
-                                        "nullable": true
-                                    },
-                                    "last_working_on": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-01-15 14:30:00",
-                                        "nullable": true
-                                    },
-                                    "is_working": {
-                                        "type": "boolean",
-                                        "example": true,
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 76.9558,
                                         "nullable": true
                                     },
                                     "display_order": {
@@ -709,9 +1142,13 @@
                                         "example": 1,
                                         "nullable": true
                                     },
+                                    "status": {
+                                        "type": "boolean",
+                                        "example": true,
+                                        "nullable": true
+                                    },
                                     "created_by_id": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
                                     }
                                 },
@@ -727,12 +1164,17 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "status": {
-                                            "type": "integer",
-                                            "example": ""
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
                                         },
-                                        "data": {
-                                            "type": "object"
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
                                         }
                                     },
                                     "type": "object"
@@ -762,152 +1204,104 @@
                             "schema": {
                                 "required": [
                                     "id",
-                                    "section_id",
+                                    "name",
                                     "nvr_id",
-                                    "department_id",
-                                    "asset_no",
-                                    "serial_number",
-                                    "type",
-                                    "model",
-                                    "model_name",
-                                    "ip_address",
-                                    "port",
-                                    "manufacturer",
-                                    "vendor",
-                                    "instance_url",
-                                    "stream_url",
-                                    "longitude",
-                                    "latitude",
-                                    "install_date",
-                                    "last_working_on",
-                                    "is_working",
-                                    "display_order",
                                     "updated_by_id"
                                 ],
                                 "properties": {
                                     "id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
-                                    "section_id": {
+                                    "name": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "nvr_id": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "department_id": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "asset_no": {
-                                        "type": "string",
-                                        "format": "string",
                                         "example": ""
                                     },
                                     "serial_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "type": {
+                                    "model_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "model": {
+                                    "manufacturer_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "model_name": {
+                                    "branch_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "ip_address": {
+                                    "nvr_id": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
+                                        "format": "uuid",
+                                        "example": ""
                                     },
                                     "port": {
                                         "type": "integer",
-                                        "format": "int64",
-                                        "example": "80",
+                                        "example": 554,
                                         "nullable": true
                                     },
-                                    "manufacturer": {
+                                    "camera_type": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "vendor": {
+                                    "location_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "instance_url": {
+                                    "installed_date": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "date",
+                                        "example": "2026-01-15",
+                                        "nullable": true
+                                    },
+                                    "streaming_type": {
+                                        "type": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "stream_url": {
+                                    "streaming_url": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
-                                    },
-                                    "longitude": {
-                                        "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "latitude": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": "",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 11.0168,
                                         "nullable": true
                                     },
-                                    "install_date": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2025-01-15",
-                                        "nullable": true
-                                    },
-                                    "last_working_on": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-01-15 14:30:00",
-                                        "nullable": true
-                                    },
-                                    "is_working": {
-                                        "type": "boolean",
-                                        "example": true,
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 76.9558,
                                         "nullable": true
                                     },
                                     "display_order": {
                                         "type": "integer",
                                         "format": "int64",
-                                        "example": "",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "boolean",
+                                        "example": true,
                                         "nullable": true
                                     },
                                     "updated_by_id": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
                                     }
                                 },
@@ -2263,7 +2657,7 @@
                                 "properties": {
                                     "block_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
                                     "name": {
@@ -2301,12 +2695,17 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "status": {
-                                            "type": "integer",
-                                            "example": ""
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
                                         },
-                                        "data": {
-                                            "type": "object"
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
                                         }
                                     },
                                     "type": "object"
@@ -2345,12 +2744,12 @@
                                 "properties": {
                                     "id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
                                     "block_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
                                     "name": {
@@ -2367,7 +2766,7 @@
                                     "display_order": {
                                         "type": "integer",
                                         "format": "int64",
-                                        "example": "",
+                                        "example": 1,
                                         "nullable": true
                                     },
                                     "updated_by_id": {
@@ -2679,6 +3078,523 @@
                 ]
             }
         },
+        "/api/LocationList": {
+            "get": {
+                "tags": [
+                    "Location"
+                ],
+                "summary": "Get list of all Locations",
+                "operationId": "17bc8af25d4acbc228062bc6e518cfbe",
+                "responses": {
+                    "200": {
+                        "description": "List of Locations"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/LocationById/{id}": {
+            "get": {
+                "tags": [
+                    "Location"
+                ],
+                "summary": "Get Location by ID",
+                "operationId": "693f66314c8e72394d5cee5a02922f24",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Location ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Location data"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/LocationInsert": {
+            "post": {
+                "tags": [
+                    "Location"
+                ],
+                "summary": "Insert a new Location",
+                "description": "LocationInsert",
+                "operationId": "LocationInsert",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "floor_id",
+                                    "name",
+                                    "description",
+                                    "display_order",
+                                    "created_by_id"
+                                ],
+                                "properties": {
+                                    "floor_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": ""
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": ""
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "created_by_id": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
+                                        },
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/LocationUpdate": {
+            "put": {
+                "tags": [
+                    "Location"
+                ],
+                "summary": "Update an existing Location",
+                "operationId": "cd134e2dffe2bd76ced94f4b6835dade",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "floor_id",
+                                    "name",
+                                    "description",
+                                    "display_order",
+                                    "updated_by_id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": ""
+                                    },
+                                    "floor_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": ""
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": ""
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "updated_by_id": {
+                                        "type": "string",
+                                        "format": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/LocationDelete/{id}": {
+            "delete": {
+                "tags": [
+                    "Location"
+                ],
+                "summary": "Delete a Location by ID",
+                "operationId": "a71439716906350ffcbcdc17915ec8c5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Location ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ManufacturerList": {
+            "get": {
+                "tags": [
+                    "Manufacturer"
+                ],
+                "summary": "Get list of all Manufacturers",
+                "operationId": "4f3b626cb8972ad011cc5575ac9c60a4",
+                "responses": {
+                    "200": {
+                        "description": "List of Manufacturers"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ManufacturerById/{id}": {
+            "get": {
+                "tags": [
+                    "Manufacturer"
+                ],
+                "summary": "Get Manufacturer by ID",
+                "operationId": "03a134306feca1149297a2c0866a4ca8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Manufacturer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Manufacturer data"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ManufacturerInsert": {
+            "post": {
+                "tags": [
+                    "Manufacturer"
+                ],
+                "summary": "Insert a new Manufacturer",
+                "description": "ManufacturerInsert",
+                "operationId": "ManufacturerInsert",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "created_by_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "mainstream_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "substream_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "mobile_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "created_by_id": {
+                                        "type": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
+                                        },
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ManufacturerUpdate": {
+            "put": {
+                "tags": [
+                    "Manufacturer"
+                ],
+                "summary": "Update an existing Manufacturer",
+                "operationId": "d25dfb2cf32beeaae8cdaecc4ef560db",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "updated_by_id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "mainstream_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "substream_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "mobile_url": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "display_order": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "updated_by_id": {
+                                        "type": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ManufacturerDelete/{id}": {
+            "delete": {
+                "tags": [
+                    "Manufacturer"
+                ],
+                "summary": "Delete a Manufacturer by ID",
+                "operationId": "48d509bd763189376db6e014725097ed",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Manufacturer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/UpdateSubscription": {
             "post": {
                 "tags": [
@@ -2725,13 +3641,13 @@
                 ]
             }
         },
-        "/api/NvrList": {
+        "/api/NVRList": {
             "get": {
                 "tags": [
                     "NVR"
                 ],
                 "summary": "Get list of all NVRs",
-                "operationId": "bbacd73c4d06d4caf15b5fa251ff6780",
+                "operationId": "bc709ef6b548632c281e4f33331aa938",
                 "responses": {
                     "200": {
                         "description": "List of NVRs"
@@ -2747,13 +3663,13 @@
                 ]
             }
         },
-        "/api/NvrById/{id}": {
+        "/api/NVRById/{id}": {
             "get": {
                 "tags": [
                     "NVR"
                 ],
                 "summary": "Get NVR by ID",
-                "operationId": "2849b4255542a4c02e6496f1bf209bd3",
+                "operationId": "f03be6948491769a4e32f12e9e7804d0",
                 "parameters": [
                     {
                         "name": "id",
@@ -2784,89 +3700,59 @@
                 ]
             }
         },
-        "/api/NvrInsert": {
+        "/api/NVRInsert": {
             "post": {
                 "tags": [
                     "NVR"
                 ],
                 "summary": "Insert a new NVR",
                 "description": "NVRInsert",
-                "operationId": "NvrInsert",
+                "operationId": "NVRInsert",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "section_id",
-                                    "asset_no",
-                                    "serial_number",
-                                    "model_name",
-                                    "ip_address",
-                                    "manufacturer",
-                                    "vendor",
-                                    "install_date",
-                                    "last_working_on",
-                                    "is_working",
-                                    "display_order",
                                     "created_by_id"
                                 ],
                                 "properties": {
-                                    "section_id": {
+                                    "asset_number": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "asset_no": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
+                                        "example": "",
+                                        "nullable": true
                                     },
                                     "serial_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "model_name": {
                                         "type": "string",
-                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "manufacturer_id": {
+                                        "type": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "ip_address": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "manufacturer": {
+                                    "location_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "vendor": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
-                                    },
-                                    "install_date": {
+                                    "installed_date": {
                                         "type": "string",
                                         "format": "date",
-                                        "example": "2025-01-15",
-                                        "nullable": true
-                                    },
-                                    "last_working_on": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-01-15 14:30:00",
-                                        "nullable": true
-                                    },
-                                    "is_working": {
-                                        "type": "boolean",
-                                        "example": true,
+                                        "example": "2026-01-15",
                                         "nullable": true
                                     },
                                     "display_order": {
@@ -2875,9 +3761,13 @@
                                         "example": 1,
                                         "nullable": true
                                     },
+                                    "status": {
+                                        "type": "boolean",
+                                        "example": true,
+                                        "nullable": true
+                                    },
                                     "created_by_id": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
                                     }
                                 },
@@ -2893,12 +3783,17 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "status": {
-                                            "type": "integer",
-                                            "example": ""
+                                        "Type": {
+                                            "type": "string",
+                                            "example": "S"
                                         },
-                                        "data": {
-                                            "type": "object"
+                                        "Message": {
+                                            "type": "string",
+                                            "example": "Created successfully"
+                                        },
+                                        "Id": {
+                                            "type": "string",
+                                            "example": ""
                                         }
                                     },
                                     "type": "object"
@@ -2914,13 +3809,13 @@
                 ]
             }
         },
-        "/api/NvrUpdate": {
+        "/api/NVRUpdate": {
             "put": {
                 "tags": [
                     "NVR"
                 ],
                 "summary": "Update an existing NVR",
-                "operationId": "7411185c3eb4b0aa5c47d6ee5072792d",
+                "operationId": "a9b2882b1e68c03d15ef99f1280066ea",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2928,91 +3823,65 @@
                             "schema": {
                                 "required": [
                                     "id",
-                                    "section_id",
-                                    "asset_no",
-                                    "serial_number",
-                                    "model_name",
-                                    "ip_address",
-                                    "manufacturer",
-                                    "vendor",
-                                    "install_date",
-                                    "last_working_on",
-                                    "is_working",
-                                    "display_order",
                                     "updated_by_id"
                                 ],
                                 "properties": {
                                     "id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": ""
                                     },
-                                    "section_id": {
+                                    "asset_number": {
                                         "type": "string",
-                                        "format": "string",
-                                        "example": ""
-                                    },
-                                    "asset_no": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": ""
+                                        "example": "",
+                                        "nullable": true
                                     },
                                     "serial_number": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "model_name": {
                                         "type": "string",
-                                        "format": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "manufacturer_id": {
+                                        "type": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
                                     "ip_address": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "manufacturer": {
+                                    "location_id": {
                                         "type": "string",
-                                        "format": "string",
+                                        "format": "uuid",
                                         "example": "",
                                         "nullable": true
                                     },
-                                    "vendor": {
-                                        "type": "string",
-                                        "format": "string",
-                                        "example": "",
-                                        "nullable": true
-                                    },
-                                    "install_date": {
+                                    "installed_date": {
                                         "type": "string",
                                         "format": "date",
-                                        "example": "2025-01-15",
-                                        "nullable": true
-                                    },
-                                    "last_working_on": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-01-15 14:30:00",
-                                        "nullable": true
-                                    },
-                                    "is_working": {
-                                        "type": "boolean",
-                                        "example": true,
+                                        "example": "2026-01-15",
                                         "nullable": true
                                     },
                                     "display_order": {
                                         "type": "integer",
                                         "format": "int64",
-                                        "example": "",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "boolean",
+                                        "example": true,
                                         "nullable": true
                                     },
                                     "updated_by_id": {
                                         "type": "string",
-                                        "format": "string",
                                         "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
                                     }
                                 },
@@ -3039,13 +3908,13 @@
                 ]
             }
         },
-        "/api/NvrDelete/{id}": {
+        "/api/NVRDelete/{id}": {
             "delete": {
                 "tags": [
                     "NVR"
                 ],
-                "summary": "Delete a NVR by ID",
-                "operationId": "57ced8463ff6b4d889787dd4edcbcda1",
+                "summary": "Delete an NVR by ID",
+                "operationId": "ad8a33853d4dd376740ffb0fe3e0a521",
                 "parameters": [
                     {
                         "name": "id",
@@ -3495,7 +4364,7 @@
                                     "camera_id",
                                     "camera_unique_id",
                                     "date",
-                                    "title",
+                                    "type",
                                     "filename",
                                     "image"
                                 ],
@@ -3524,7 +4393,7 @@
                                         "format": "date",
                                         "example": "2026-07-23"
                                     },
-                                    "title": {
+                                    "type": {
                                         "type": "string",
                                         "example": "IN"
                                     },
@@ -3585,7 +4454,7 @@
                                                     "type": "string",
                                                     "example": "2026-07-23"
                                                 },
-                                                "title": {
+                                                "type": {
                                                     "type": "string",
                                                     "example": "IN"
                                                 },
@@ -3805,7 +4674,7 @@
                 "tags": [
                     "Person Face"
                 ],
-                "summary": "Get dashBoard by date",
+                "summary": "Get dashboard by date",
                 "operationId": "9be2efb42dcc107f07b8fa03fd9b5569",
                 "parameters": [
                     {
@@ -3815,7 +4684,8 @@
                         "required": true,
                         "schema": {
                             "type": "string",
-                            "example": ""
+                            "format": "date",
+                            "example": "2026-10-07"
                         }
                     },
                     {
@@ -3825,25 +4695,24 @@
                         "required": true,
                         "schema": {
                             "type": "string",
-                            "example": ""
+                            "format": "date",
+                            "example": "2026-10-08"
                         }
                     },
                     {
                         "name": "student_id",
                         "in": "path",
-                        "description": "Student ID",
-                        "required": false,
+                        "description": "Student ID. Use 'null' or 'all' to get all students.",
+                        "required": true,
                         "schema": {
                             "type": "string",
-                            "format": "uuid",
-                            "example": null,
-                            "nullable": true
+                            "example": "null"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "DashBoard data"
+                        "description": "Dashboard data"
                     },
                     "404": {
                         "description": "Data not found"
@@ -5230,6 +6099,14 @@
             "description": "Block"
         },
         {
+            "name": "Branch",
+            "description": "Branch"
+        },
+        {
+            "name": "CameraCategory",
+            "description": "CameraCategory"
+        },
+        {
             "name": "Camera",
             "description": "Camera"
         },
@@ -5256,6 +6133,14 @@
         {
             "name": "GroupCamera",
             "description": "GroupCamera"
+        },
+        {
+            "name": "Location",
+            "description": "Location"
+        },
+        {
+            "name": "Manufacturer",
+            "description": "Manufacturer"
         },
         {
             "name": "Notification",

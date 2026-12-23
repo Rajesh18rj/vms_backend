@@ -12,10 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('block', function (Blueprint $table) {
+        Schema::create('branch', function (Blueprint $table) {
             BlueprintHelper::BaseEntity($table);
             $table->string("name");
-            $table->string("description")->nullable();
+            $table->string("code")->nullable();
             $table->unsignedBigInteger("display_order")->default(0);
         });
     }
@@ -25,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('block');
+        Schema::dropIfExists('branch');
     }
 };

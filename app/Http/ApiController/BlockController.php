@@ -33,7 +33,7 @@ class BlockController extends Controller
     public function List()
     {
         try {
-            $data = Block::orderBy('display_order')->get();
+            $data = block::orderBy('display_order')->get();
             return response($data);
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
@@ -69,60 +69,69 @@ class BlockController extends Controller
      */
     public function ById($id)
     {
-        try{
+        try {
             $data = block::find($id);
-            if(empty($data)){
+
+            if (empty($data)) {
                 return response(["Type" => "s", "Message" => "Data Not Found"]);
             }
+
             return response($data);
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
     }
 
-
     /**
      * @OA\Post(
-     *      path="/api/BlockInsert",
-     *      operationId="BlockInsert",
-     *      tags={"Block"},
-     *      summary="Insert a new Block",
-     *      security={{"bearerAuth":{}}},
-     *      description="BlockInsert",
-     *      @OA\RequestBody(
+     *     path="/api/BlockInsert",
+     *     operationId="BlockInsert",
+     *     tags={"Block"},
+     *     summary="Insert a new Block",
+     *     security={{"bearerAuth":{}}},
+     *     description="BlockInsert",
+     *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *            required={"name", "description" , "display_order" , "created_by_id"},
-     *            @OA\Property(property="name", type="string", format="string", example=""),
-     *            @OA\Property(property="description", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
-     *            @OA\Property(property="created_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7"),
-     *         ),
-     *      ),
+     *             required={"branch_id", "name", "description", "display_order", "created_by_id"},
+     *             @OA\Property(property="branch_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="name", type="string", format="string", example=""),
+     *             @OA\Property(property="description", type="string", format="string", example="", nullable=true),
+     *             @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
+     *             @OA\Property(property="created_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7")
+     *         )
+     *     ),
      *     @OA\Response(
-     *          response=200, description="Success",
-     *          @OA\JsonContent(
-     *             @OA\Property(property="status", type="integer", example=""),
-     *             @OA\Property(property="data",type="object")
-     *          )
-     *       )
-     *  )
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="Type", type="string", example="S"),
+     *             @OA\Property(property="Message", type="string", example="Created successfully"),
+     *             @OA\Property(property="Id", type="string", example="")
+     *         )
+     *     )
+     * )
      */
     public function Insert(Request $request)
     {
-        try{
+        try {
             $data = new block();
             $data = $request->only($data->fillable);
+
             if (block::where('name', $data["name"])->count() > 0) {
                 return response(["Type" => "E", "Message" => "Record already exits"]);
             } else {
                 $result = block::create($data);
-                return response(["Type" => "S", "Message" => "Created successfully", "Id" => $result["id"]]);
+
+                return response([
+                    "Type" => "S",
+                    "Message" => "Created successfully",
+                    "Id" => $result["id"]
+                ]);
             }
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
-
     }
 
     /**
@@ -134,12 +143,13 @@ class BlockController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"id","name", "description" , "display_order","updated_by_id"},
-     *             @OA\Property(property="id", type="string",format="string", example=""),
-     *             @OA\Property(property="name", type="string",format="string", example=""),
+     *             required={"id", "branch_id", "name", "description", "display_order", "updated_by_id"},
+     *             @OA\Property(property="id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="branch_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="name", type="string", format="string", example=""),
      *             @OA\Property(property="description", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="display_order", type="integer", format="int64", example="", nullable=true),
-     *            @OA\Property(property="updated_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7"),
+     *             @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
+     *             @OA\Property(property="updated_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7")
      *         )
      *     ),
      *     @OA\Response(
@@ -158,19 +168,28 @@ class BlockController extends Controller
      */
     public function Update(Request $request)
     {
-        try{
+        try {
             $data = new block();
-            $data =  $request->only($data->fillable);
-            if (block::where('id', '!=', $data["id"])->where('name', $data["name"])->count() > 0) {
+            $data = $request->only($data->fillable);
+
+            if (
+                block::where('id', '!=', $data["id"])
+                    ->where('name', $data["name"])
+                    ->count() > 0
+            ) {
                 return response(["Type" => "E", "Message" => "Record already exits"]);
             } else {
                 block::findOrFail($data['id'])->update($data);
-                return response(["Type" => "S", "Message" => "Updated successfully", "Id" => $data['id']]);
+
+                return response([
+                    "Type" => "S",
+                    "Message" => "Updated successfully",
+                    "Id" => $data['id']
+                ]);
             }
-         } catch (Exception $e) {
+        } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
-
     }
 
     /**
@@ -202,14 +221,20 @@ class BlockController extends Controller
      */
     public function Delete($id)
     {
-        try{
+        try {
             block::findOrFail($id)->delete();
-            return response(["Type" => "S", "Message" => "Deleted successfully"]);
-        } catch (ModelNotFoundException $e) {
-            return response()->json(['Type' => 'E', 'Message' => 'Data Not Found'], 404);
-        } catch (Exception $e) {
-        return response(["Type" => "E", "Message" => $e->getMessage()]);
-    }
 
+            return response([
+                "Type" => "S",
+                "Message" => "Deleted successfully"
+            ]);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'Type' => 'E',
+                'Message' => 'Data Not Found'
+            ], 404);
+        } catch (Exception $e) {
+            return response(["Type" => "E", "Message" => $e->getMessage()]);
+        }
     }
 }

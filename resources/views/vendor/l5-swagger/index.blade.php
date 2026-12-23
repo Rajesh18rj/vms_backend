@@ -24,6 +24,24 @@
       margin:0;
       background: #fafafa;
     }
+
+    /* Hide selected Swagger API sections */
+    #operations-tag-Department,
+    #operations-tag-Designation,
+    #operations-tag-Person,
+    #operations-tag-Person-Face,
+    #operations-tag-CameraCategory,
+    #operations-tag-Category,
+    #operations-tag-GroupCamera,
+    [data-tag="Department"],
+    [data-tag="Designation"],
+    [data-tag="Person"],
+    [data-tag="Person Face"],
+    [data-tag="CameraCategory"],
+    [data-tag="Category"],
+    [data-tag="GroupCamera"] {
+        display: none !important;
+    }
     </style>
     @if(config('l5-swagger.defaults.ui.display.dark_mode'))
         <style>

@@ -15,6 +15,7 @@ class DepartmentController extends Controller
     }
 
     /**
+     * @OA\Hidden()
      * @OA\Get(
      *     path="/api/DepartmentList",
      *     summary="Get list of all Departments",

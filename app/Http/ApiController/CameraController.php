@@ -4,6 +4,7 @@ namespace App\Http\ApiController;
 
 use App\Http\Controllers\Controller;
 use App\Http\Model\camera;
+use App\Http\Model\nvr;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -20,20 +21,14 @@ class CameraController extends Controller
      *     summary="Get list of all Cameras",
      *     tags={"Camera"},
      *     security={{"bearerAuth":{}}},
-     *     @OA\Response(
-     *         response=200,
-     *         description="List of Cameras"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Internal server error"
-     *     )
+     *     @OA\Response(response=200, description="List of Cameras"),
+     *     @OA\Response(response=500, description="Internal server error")
      * )
      */
     public function List()
     {
         try {
-            $data = camera::with(['section', 'section.floor','section.floor.block' , 'nvr'])->orderBy('created_on', 'desc')->get();
+            $data = camera::orderBy('display_order')->get();
             return response($data);
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
@@ -53,93 +48,94 @@ class CameraController extends Controller
      *         description="Camera ID",
      *         @OA\Schema(type="string", example="")
      *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Camera data"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Data not found"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Internal server error"
-     *     )
+     *     @OA\Response(response=200, description="Camera data"),
+     *     @OA\Response(response=404, description="Data not found"),
+     *     @OA\Response(response=500, description="Internal server error")
      * )
      */
     public function ById($id)
     {
-        try{
-            $data = Camera::find($id);
-            if(empty($data)){
+        try {
+            $data = camera::find($id);
+
+            if (empty($data)) {
                 return response(["Type" => "s", "Message" => "Data Not Found"]);
             }
+
             return response($data);
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
     }
 
-
     /**
      * @OA\Post(
-     *      path="/api/CameraInsert",
-     *      operationId="CameraInsert",
-     *      tags={"Camera"},
-     *      summary="Insert a new Camera",
-     *      security={{"bearerAuth":{}}},
-     *      description="CameraInsert",
-     *      @OA\RequestBody(
+     *     path="/api/CameraInsert",
+     *     operationId="CameraInsert",
+     *     tags={"Camera"},
+     *     summary="Insert a new Camera",
+     *     security={{"bearerAuth":{}}},
+     *     description="CameraInsert. IP address is fetched from the selected NVR.",
+     *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *            required={"section_id","nvr_id","department_id","asset_no", "serial_number" , "type","model","model_name","ip_address","port","manufacturer","vendor","instance_url","stream_url","longitude","latitude","install_date","last_working_on", "is_working", "display_order", "created_by_id"},
-     *            @OA\Property(property="section_id", type="string", format="string", example=""),
-     *            @OA\Property(property="nvr_id", type="string", format="string", example=""),
-     *            @OA\Property(property="department_id", type="string", format="string", example=""),
-     *            @OA\Property(property="asset_no", type="string", format="string", example=""),
-     *            @OA\Property(property="serial_number", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="type", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="model", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="model_name", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="ip_address", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="port", type="integer", format="int64", example="80", nullable=true),
-     *            @OA\Property(property="manufacturer", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="vendor", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="instance_url", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="stream_url", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="longitude", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="latitude", type="string", format="string", example="", nullable=true),
-     *            @OA\Property(property="install_date", type="string", format="date", example="2025-01-15", nullable=true),
-     *            @OA\Property(property="last_working_on", type="string", format="date-time", example="2025-01-15 14:30:00", nullable=true),
-     *            @OA\Property(property="is_working", type="boolean", example=true, nullable=true),
-     *            @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
-     *            @OA\Property(property="created_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7"),
-     *         ),
-     *      ),
+     *             required={"name", "nvr_id", "created_by_id"},
+     *             @OA\Property(property="name", type="string", example=""),
+     *             @OA\Property(property="serial_number", type="string", example="", nullable=true),
+     *             @OA\Property(property="model_number", type="string", example="", nullable=true),
+     *             @OA\Property(property="manufacturer_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="port", type="integer", example=554, nullable=true),
+     *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
+     *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="installed_date", type="string", format="date", example="2026-01-15", nullable=true),
+     *             @OA\Property(property="streaming_type", type="string", example="", nullable=true),
+     *             @OA\Property(property="streaming_url", type="string", example="", nullable=true),
+     *             @OA\Property(property="latitude", type="number", format="float", example=11.0168, nullable=true),
+     *             @OA\Property(property="longitude", type="number", format="float", example=76.9558, nullable=true),
+     *             @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
+     *             @OA\Property(property="status", type="boolean", example=true, nullable=true),
+     *             @OA\Property(property="created_by_id", type="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7")
+     *         )
+     *     ),
      *     @OA\Response(
-     *          response=200, description="Success",
-     *          @OA\JsonContent(
-     *             @OA\Property(property="status", type="integer", example=""),
-     *             @OA\Property(property="data",type="object")
-     *          )
-     *       )
-     *  )
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="Type", type="string", example="S"),
+     *             @OA\Property(property="Message", type="string", example="Created successfully"),
+     *             @OA\Property(property="Id", type="string", example="")
+     *         )
+     *     )
+     * )
      */
     public function Insert(Request $request)
     {
-        try{
+        try {
             $data = new camera();
             $data = $request->only($data->fillable);
-            // if (camera::where('name', $data["name"])->count() > 0) {
-            //     return response(["Type" => "E", "Message" => "Record already exits"]);
-            // } else {
+
+            if (camera::where('name', $data["name"])->count() > 0) {
+                return response(["Type" => "E", "Message" => "Record already exits"]);
+            } else {
+
+                // Fetch IP address from selected NVR
+                $nvrData = nvr::findOrFail($data["nvr_id"]);
+
+                $data["ip_address"] = $nvrData->ip_address;
+
                 $result = camera::create($data);
-                return response(["Type" => "S", "Message" => "Created successfully", "Id" => $result["id"]]);
-           // }
+
+                return response([
+                    "Type" => "S",
+                    "Message" => "Created successfully",
+                    "Id" => $result["id"]
+                ]);
+            }
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
-
     }
 
     /**
@@ -151,60 +147,62 @@ class CameraController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"id","section_id","nvr_id","department_id", "asset_no", "serial_number", "type" ,"model" ,"model_name","ip_address","port","manufacturer","vendor","instance_url","stream_url","longitude","latitude","install_date","last_working_on","is_working", "display_order","updated_by_id"},
-     *             @OA\Property(property="id", type="string", format="string" ,example=""),
-     *             @OA\Property(property="section_id", type="string",format="string", example=""),
-     *             @OA\Property(property="nvr_id", type="string",format="string", example=""),
-     *             @OA\Property(property="department_id", type="string",format="string", example=""),
-     *             @OA\Property(property="asset_no", type="string",format="string", example=""),
-     *             @OA\Property(property="serial_number", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="type", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="model", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="model_name", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="ip_address", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="port", type="integer", format="int64", example="80", nullable=true),
-     *             @OA\Property(property="manufacturer", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="vendor", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="instance_url", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="stream_url", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="longitude", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="latitude", type="string", format="string", example="", nullable=true),
-     *             @OA\Property(property="install_date", type="string", format="date", example="2025-01-15", nullable=true),
-     *             @OA\Property(property="last_working_on", type="string", format="date-time", example="2025-01-15 14:30:00", nullable=true),
-     *             @OA\Property(property="is_working", type="boolean", example=true, nullable=true),
-     *             @OA\Property(property="display_order", type="integer", format="int64", example="", nullable=true),
-     *            @OA\Property(property="updated_by_id", type="string", format="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7"),
+     *             required={"id", "name", "nvr_id", "updated_by_id"},
+     *             @OA\Property(property="id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="name", type="string", example=""),
+     *             @OA\Property(property="serial_number", type="string", example="", nullable=true),
+     *             @OA\Property(property="model_number", type="string", example="", nullable=true),
+     *             @OA\Property(property="manufacturer_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="port", type="integer", example=554, nullable=true),
+     *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
+     *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
+     *             @OA\Property(property="installed_date", type="string", format="date", example="2026-01-15", nullable=true),
+     *             @OA\Property(property="streaming_type", type="string", example="", nullable=true),
+     *             @OA\Property(property="streaming_url", type="string", example="", nullable=true),
+     *             @OA\Property(property="latitude", type="number", format="float", example=11.0168, nullable=true),
+     *             @OA\Property(property="longitude", type="number", format="float", example=76.9558, nullable=true),
+     *             @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
+     *             @OA\Property(property="status", type="boolean", example=true, nullable=true),
+     *             @OA\Property(property="updated_by_id", type="string", example="b5cec1c6-8783-4e60-b88b-d49d8ae658a7")
      *         )
      *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Updated successfully"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Data not found"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Internal server error"
-     *     )
+     *     @OA\Response(response=200, description="Updated successfully"),
+     *     @OA\Response(response=404, description="Data not found"),
+     *     @OA\Response(response=500, description="Internal server error")
      * )
      */
     public function Update(Request $request)
     {
-        try{
+        try {
             $data = new camera();
-            $data =  $request->only($data->fillable);
-            // if (camera::where('id', '!=', $data["id"])->where('name', $data["name"])->count() > 0) {
-            //     return response(["Type" => "E", "Message" => "Record already exits"]);
-            // } else {
+            $data = $request->only($data->fillable);
+
+            if (
+                camera::where('id', '!=', $data["id"])
+                    ->where('name', $data["name"])
+                    ->count() > 0
+            ) {
+                return response(["Type" => "E", "Message" => "Record already exits"]);
+            } else {
+
+                // Fetch IP address from selected NVR
+                $nvrData = nvr::findOrFail($data["nvr_id"]);
+
+                $data["ip_address"] = $nvrData->ip_address;
+
                 camera::findOrFail($data['id'])->update($data);
-                return response(["Type" => "S", "Message" => "Updated successfully", "Id" => $data['id']]);
-           // }
-         } catch (Exception $e) {
+
+                return response([
+                    "Type" => "S",
+                    "Message" => "Updated successfully",
+                    "Id" => $data['id']
+                ]);
+            }
+        } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
-
     }
 
     /**
@@ -220,30 +218,27 @@ class CameraController extends Controller
      *         description="Camera ID",
      *         @OA\Schema(type="string", example="")
      *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Deleted successfully"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Data not found"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Internal server error"
-     *     )
+     *     @OA\Response(response=200, description="Deleted successfully"),
+     *     @OA\Response(response=404, description="Data not found"),
+     *     @OA\Response(response=500, description="Internal server error")
      * )
      */
     public function Delete($id)
     {
-        try{
+        try {
             camera::findOrFail($id)->delete();
-            return response(["Type" => "S", "Message" => "Deleted successfully"]);
-        } catch (ModelNotFoundException $e) {
-            return response()->json(['Type' => 'E', 'Message' => 'Data Not Found'], 404);
-        } catch (Exception $e) {
-        return response(["Type" => "E", "Message" => $e->getMessage()]);
-    }
 
+            return response([
+                "Type" => "S",
+                "Message" => "Deleted successfully"
+            ]);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'Type' => 'E',
+                'Message' => 'Data Not Found'
+            ], 404);
+        } catch (Exception $e) {
+            return response(["Type" => "E", "Message" => $e->getMessage()]);
+        }
     }
 }
