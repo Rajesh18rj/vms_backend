@@ -8,6 +8,7 @@ use App\Http\Model\nvr;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CameraController extends Controller
 {
@@ -344,4 +345,164 @@ class CameraController extends Controller
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
     }
+
+
+    /**
+     * @OA\Get(
+     *     path="/api/VmsCameraList",
+     *     operationId="VMS Camera List",
+     *     tags={"Camera"},
+     *     summary="Get Active Streaming Camera List",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Active camera list retrieved successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Internal server error"
+     *     )
+     * )
+     */
+    public function VmsCameraList()
+    {
+        try {
+
+            $cameras = camera::with([
+                'nvr',
+                'location.floor.block.branch'
+            ])
+                ->where('status', 1)
+                ->orderBy('display_order')
+                ->get();
+
+            $data = $cameras->map(function ($camera) {
+
+                $location = $camera->location;
+                $floor = $location?->floor;
+                $block = $floor?->block;
+                $branch = $block?->branch;
+                $nvr = $camera->nvr;
+
+                return [
+                    'id'              => $camera->id,
+                    'Branch_id'       => $branch?->id,
+                    'Branch_name'     => $branch?->name,
+                    'nvr_id'          => $camera->nvr_id,
+                    'nvr_name'        => $nvr?->asset_number,
+                    'camera_name'     => $camera->name,
+                    'camera_id'       => $camera->id,
+
+                    'camera_location' => [
+                        'branch' => $branch?->name,
+                        'block'  => $block?->name,
+                        'floor'  => $floor?->name,
+                        'location' => $location?->name,
+                    ],
+
+                    'channel_no'      => $camera->channel_no,
+                    'streaming_url'   => $camera->streaming_url,
+                    'is_active'       => $camera->status,
+                ];
+            });
+
+            return response()->json([
+                'Type' => 'S',
+                'Message' => 'Active streaming camera list retrieved successfully',
+                'Data' => $data
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'Type' => 'E',
+                'Message' => $e->getMessage(),
+                'Data' => []
+            ], 500);
+        }
+    }
+
+
+
+    /**
+     * @OA\Put(
+     *     path="/api/CameraStatusUpdate",
+     *     operationId="CameraStatusUpdate",
+     *     tags={"Camera"},
+     *     summary="Update Camera Working Status",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"camera_id", "working_status"},
+     *             @OA\Property(
+     *                 property="camera_id",
+     *                 type="string",
+     *                 format="uuid"
+     *             ),
+     *             @OA\Property(
+     *                 property="working_status",
+     *                 type="integer",
+     *                 enum={0,1},
+     *                 description="1 = Working, 0 = Not Working"
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Camera status updated successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Camera not found"
+     *     )
+     * )
+     */
+    public function CameraStatusUpdate(Request $request)
+    {
+        try {
+
+            $validator = Validator::make($request->all(), [
+                'camera_id' => 'required|uuid|exists:camera,id',
+                'working_status' => 'required|in:0,1',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'Type' => 'E',
+                    'Message' => $validator->errors()->first(),
+                    'Data' => []
+                ], 422);
+            }
+
+            $camera = camera::findOrFail($request->camera_id);
+
+            $camera->working_status = $request->working_status;
+            $camera->save();
+
+            return response()->json([
+                'Type' => 'S',
+                'Message' => 'Camera status updated successfully',
+                'Data' => [
+                    'camera_id' => $camera->id,
+                    'working_status' => $camera->working_status,
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'Type' => 'E',
+                'Message' => $e->getMessage(),
+                'Data' => []
+            ], 500);
+        }
+    }
+
+
+
 }

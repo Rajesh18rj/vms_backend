@@ -81,12 +81,26 @@ Route::middleware('APIToken')->group(function () {
     Route::post('NVRInsert', 'NvrController@Insert');
     Route::put('NVRUpdate', 'NvrController@Update');
     Route::delete('NVRDelete/{id}', 'NvrController@Delete');
+    Route::put('NVRStatusUpdate', 'NvrController@NVRStatusUpdate');
 
     Route::get('CameraList', 'CameraController@List');
     Route::get('CameraById/{id}', 'CameraController@ById');
     Route::post('CameraInsert', 'CameraController@Insert');
     Route::put('CameraUpdate', 'CameraController@Update');
     Route::delete('CameraDelete/{id}', 'CameraController@Delete');
+
+
+    Route::get('/VmsCameraList', 'CameraController@VmsCameraList');
+    Route::put('/CameraStatusUpdate', 'CameraController@CameraStatusUpdate');
+
+
+    Route::get('FavouriteCameraList', 'FavouriteCameraController@List');
+    Route::get('FavouriteCameraById/{id}', 'FavouriteCameraController@ById');
+    Route::post('FavouriteCameraInsert', 'FavouriteCameraController@Insert');
+    Route::put('FavouriteCameraUpdate', 'FavouriteCameraController@Update');
+    Route::delete('FavouriteCameraDelete/{id}', 'FavouriteCameraController@Delete');
+    Route::get('FavouriteCameraDetailList', 'FavouriteCameraController@FavouriteCameraDetailList');
+
 
 //    Route::get('PersonList', 'PersonController@List');
 //    Route::get('PersonById/{id}', 'PersonController@ById');

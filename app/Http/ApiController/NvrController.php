@@ -7,6 +7,7 @@ use App\Http\Model\nvr;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class NvrController extends Controller
 {
@@ -222,4 +223,85 @@ class NvrController extends Controller
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
     }
+
+
+    /**
+     * @OA\Put(
+     *     path="/api/NVRStatusUpdate",
+     *     operationId="NVRStatusUpdate",
+     *     tags={"NVR"},
+     *     summary="Update NVR Working Status",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"nvr_id", "working_status"},
+     *             @OA\Property(
+     *                 property="nvr_id",
+     *                 type="string",
+     *                 format="uuid"
+     *             ),
+     *             @OA\Property(
+     *                 property="working_status",
+     *                 type="integer",
+     *                 enum={0,1},
+     *                 description="1 = Working, 0 = Not Working"
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="NVR status updated successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="NVR not found"
+     *     )
+     * )
+     */
+    public function NVRStatusUpdate(Request $request)
+    {
+        try {
+
+            $validator = Validator::make($request->all(), [
+                'nvr_id' => 'required|uuid|exists:nvr,id',
+                'working_status' => 'required|in:0,1',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'Type' => 'E',
+                    'Message' => $validator->errors()->first(),
+                    'Data' => []
+                ], 422);
+            }
+
+            $nvr = nvr::findOrFail($request->nvr_id);
+
+            $nvr->working_status = $request->working_status;
+            $nvr->save();
+
+            return response()->json([
+                'Type' => 'S',
+                'Message' => 'NVR status updated successfully',
+                'Data' => [
+                    'nvr_id' => $nvr->id,
+                    'working_status' => $nvr->working_status,
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'Type' => 'E',
+                'Message' => $e->getMessage(),
+                'Data' => []
+            ], 500);
+        }
+    }
+
 }

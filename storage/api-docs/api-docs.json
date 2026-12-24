@@ -1377,6 +1377,81 @@
                 ]
             }
         },
+        "/api/VmsCameraList": {
+            "get": {
+                "tags": [
+                    "Camera"
+                ],
+                "summary": "Get Active Streaming Camera List",
+                "operationId": "VMS Camera List",
+                "responses": {
+                    "200": {
+                        "description": "Active camera list retrieved successfully"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/CameraStatusUpdate": {
+            "put": {
+                "tags": [
+                    "Camera"
+                ],
+                "summary": "Update Camera Working Status",
+                "operationId": "CameraStatusUpdate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "camera_id",
+                                    "working_status"
+                                ],
+                                "properties": {
+                                    "camera_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "working_status": {
+                                        "description": "1 = Working, 0 = Not Working",
+                                        "type": "integer",
+                                        "enum": [
+                                            0,
+                                            1
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Camera status updated successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "404": {
+                        "description": "Camera not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/CategoryList": {
             "get": {
                 "tags": [
@@ -2575,6 +2650,249 @@
                     },
                     "404": {
                         "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraList": {
+            "get": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Get list of all FavouriteCameras",
+                "operationId": "fe7c390bf50b09c3f9ce36c9d6d0b310",
+                "responses": {
+                    "200": {
+                        "description": "List of FavouriteCameras"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraById/{id}": {
+            "get": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Get FavouriteCamera by ID",
+                "operationId": "8759cd347d13556f4cad9b3e0da31045",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FavouriteCamera ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FavouriteCamera data"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraInsert": {
+            "post": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Insert FavouriteCamera",
+                "operationId": "4ffddebc7e3b24548cf587c43a1ca326",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "details": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "camera_id": {
+                                                    "type": "string",
+                                                    "example": "Manoj"
+                                                },
+                                                "created_by_id": {
+                                                    "type": "string",
+                                                    "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "created_by_id": {
+                                        "type": "string",
+                                        "example": "b5cec1c6-8783-4e60-b88b-d49d8ae658a7"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Created successfully"
+                    },
+                    "500": {
+                        "description": "Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraUpdate": {
+            "put": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Update FavouriteCamera",
+                "operationId": "7ef8e03ffd20f0ef5c7bb2a9652d97ad",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "example": "Favourite-camera-uuid"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "details": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "camera_id": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "updated_by_id": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "500": {
+                        "description": "Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraDelete/{id}": {
+            "delete": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Delete a FavouriteCamera by ID",
+                "operationId": "d9463ea32afe377f63278d52903102a9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FavouriteCamera ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/FavouriteCameraDetailList": {
+            "get": {
+                "tags": [
+                    "FavouriteCamera"
+                ],
+                "summary": "Get Favourite Camera Details with Camera Information",
+                "operationId": "a5592a077713dc1092cd6127550f33c6",
+                "responses": {
+                    "200": {
+                        "description": "List of Favourite Camera Details"
                     },
                     "500": {
                         "description": "Internal server error"
@@ -3968,6 +4286,59 @@
                     },
                     "500": {
                         "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/NVRStatusUpdate": {
+            "put": {
+                "tags": [
+                    "NVR"
+                ],
+                "summary": "Update NVR Working Status",
+                "operationId": "NVRStatusUpdate",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nvr_id",
+                                    "working_status"
+                                ],
+                                "properties": {
+                                    "nvr_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "working_status": {
+                                        "description": "1 = Working, 0 = Not Working",
+                                        "type": "integer",
+                                        "enum": [
+                                            0,
+                                            1
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "NVR status updated successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "404": {
+                        "description": "NVR not found"
                     }
                 },
                 "security": [
@@ -6159,6 +6530,10 @@
         {
             "name": "Designation",
             "description": "Designation"
+        },
+        {
+            "name": "FavouriteCamera",
+            "description": "FavouriteCamera"
         },
         {
             "name": "Floor",
