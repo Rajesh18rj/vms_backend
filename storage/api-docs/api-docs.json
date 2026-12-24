@@ -1092,6 +1092,10 @@
                                         "format": "uuid",
                                         "example": ""
                                     },
+                                    "channel_no": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
                                     "port": {
                                         "type": "integer",
                                         "example": 554,
@@ -1244,6 +1248,10 @@
                                         "type": "string",
                                         "format": "uuid",
                                         "example": ""
+                                    },
+                                    "channel_no": {
+                                        "type": "string",
+                                        "example": "1"
                                     },
                                     "port": {
                                         "type": "integer",
@@ -5566,26 +5574,28 @@
                                 ],
                                 "properties": {
                                     "email": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "admin@gmail.com"
                                     },
                                     "password": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "123456"
                                     },
                                     "device_id": {
                                         "type": "string",
-                                        "example": "ANDROID-123456"
+                                        "example": "WEB-123456"
                                     },
                                     "system_name": {
                                         "type": "string",
-                                        "example": "android"
+                                        "example": "Windows"
                                     },
                                     "system_version": {
                                         "type": "string",
-                                        "example": "Android 15"
+                                        "example": "Windows 11"
                                     },
                                     "model_number": {
                                         "type": "string",
-                                        "example": "Samsung S24 Ultra"
+                                        "example": "Desktop"
                                     },
                                     "app_version": {
                                         "type": "string",
@@ -5593,7 +5603,7 @@
                                     },
                                     "onesignal_subscription_id": {
                                         "type": "string",
-                                        "example": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                                        "example": ""
                                     }
                                 },
                                 "type": "object"

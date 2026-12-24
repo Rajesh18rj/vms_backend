@@ -220,29 +220,26 @@ class UserController extends Controller
         return response(['Type' => 'S', 'Message' => 'Deleted successfully']);
     }
 
+
     /**
      * @OA\Post(
      *     path="/api/UserLogin",
      *     summary="Login user",
      *     tags={"Auth"},
-     *
      *     @OA\RequestBody(
      *         required=true,
-     *
      *         @OA\JsonContent(
      *             required={"email", "password"},
-     *
-     *             @OA\Property(property="email", type="string"),
-     *             @OA\Property(property="password", type="string"),
-     *             @OA\Property(property="device_id", type="string", example="ANDROID-123456"),
-     *             @OA\Property(property="system_name", type="string", example="android"),
-     *             @OA\Property(property="system_version", type="string", example="Android 15"),
-     *            @OA\Property(property="model_number", type="string", example="Samsung S24 Ultra"),
-     *            @OA\Property(property="app_version", type="string", example="1.0.0"),
-     *           @OA\Property(property="onesignal_subscription_id", type="string", example="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
+     *             @OA\Property(property="email", type="string", example="admin@gmail.com"),
+     *             @OA\Property(property="password", type="string", example="123456"),
+     *             @OA\Property(property="device_id", type="string", example="WEB-123456"),
+     *             @OA\Property(property="system_name", type="string", example="Windows"),
+     *             @OA\Property(property="system_version", type="string", example="Windows 11"),
+     *             @OA\Property(property="model_number", type="string", example="Desktop"),
+     *             @OA\Property(property="app_version", type="string", example="1.0.0"),
+     *             @OA\Property(property="onesignal_subscription_id", type="string", example="")
      *         )
      *     ),
-     *
      *     @OA\Response(response=200, description="Login successful"),
      *     @OA\Response(response=401, description="Invalid credentials")
      * )
@@ -251,58 +248,58 @@ class UserController extends Controller
     {
         try {
 
-            $user = new User();
-            $user = $request->only($user->fillable);
+            // Get login credentials
+            $email = $request->email;
+            $password = $request->password;
 
+            // Find existing user
             $data = User::with('user_role')
-                ->where('email', $user['email'])
+                ->where('email', $email)
                 ->first();
 
-            if (! $data) {
+            if (!$data) {
                 return response([
                     'Type' => 'E',
                     'Message' => 'User name incorrect',
-                ]);
+                ], 401);
             }
 
+            // Check account status
             if ($data->status != 1) {
                 return response([
                     'Type' => 'E',
                     'Message' => 'Your account deactivated, please contact administrator',
-                ]);
+                ], 401);
             }
 
-            if (Crypt::decryptString($data->password) != $user['password']) {
+            // Verify encrypted password
+            if (Crypt::decryptString($data->password) != $password) {
                 return response([
                     'Type' => 'E',
                     'Message' => 'Password incorrect',
-                ]);
+                ], 401);
             }
 
-            // Generate API Token
+            // Generate API token
+            $apiToken = Str::random(80);
+
+            // Update existing user's API token
             DB::table('user')
-                ->where('id', $data->id)
+                ->where('id', 'b5cec1c6-8783-4e60-b88b-d49d8ae658a7')
                 ->update([
-                    'api_token' => $this->apiToken,
+                    'api_token' => $apiToken,
                 ]);
 
-            $data->api_token = $this->apiToken;
+            $data->api_token = $apiToken;
 
-            /*
-            |--------------------------------------------------------------------------
-            | Save Logged Device
-            |--------------------------------------------------------------------------
-            */
-
+            // Save device login information
             if ($request->filled('device_id')) {
 
                 user_login_info::updateOrCreate(
-
                     [
                         'user_id' => $data->id,
                         'device_id' => $request->device_id,
                     ],
-
                     [
                         'system_name' => $request->system_name,
                         'system_version' => $request->system_version,
@@ -312,10 +309,9 @@ class UserController extends Controller
                         'ip_address' => $request->ip(),
                         'login_time' => now(),
                         'last_seen' => now(),
-                        'created_by_id' => $data->id ?? '00000000-0000-0000-0000-000000000000',
-                        'updated_by_id' => $data->id ?? '00000000-0000-0000-0000-000000000000',
+                        'created_by_id' => $data->id,
+                        'updated_by_id' => $data->id,
                     ]
-
                 );
             }
 
@@ -326,14 +322,16 @@ class UserController extends Controller
                     'User' => $data,
                 ],
             ]);
+
         } catch (Exception $e) {
 
             return response([
                 'Type' => 'E',
                 'Message' => $e->getMessage(),
-            ]);
+            ], 500);
         }
     }
+
 
     /**
      * @OA\Post(

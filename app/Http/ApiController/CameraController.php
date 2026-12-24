@@ -33,6 +33,7 @@ class CameraController extends Controller
         } catch (Exception $e) {
             return response(["Type" => "E", "Message" => $e->getMessage()]);
         }
+
     }
 
     /**
@@ -86,6 +87,7 @@ class CameraController extends Controller
      *             @OA\Property(property="manufacturer_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="channel_no", type="string", example="1"),
      *             @OA\Property(property="port", type="integer", example=554, nullable=true),
      *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
      *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
@@ -155,6 +157,7 @@ class CameraController extends Controller
      *             @OA\Property(property="manufacturer_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
+     *             @OA\Property(property="channel_no", type="string", example="1"),
      *             @OA\Property(property="port", type="integer", example=554, nullable=true),
      *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
      *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
