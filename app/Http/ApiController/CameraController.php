@@ -69,6 +69,46 @@ class CameraController extends Controller
         }
     }
 
+
+    private function generateStreamingUrl($nvrData, $streamingType, $channelNo, $port)
+    {
+        $manufacturer = $nvrData->manufacturer;
+
+        if (!$manufacturer) {
+            throw new Exception("Manufacturer not found for the selected NVR");
+        }
+
+        $template = match ($streamingType) {
+            'main'   => $manufacturer->mainstream_url,
+            'sub'    => $manufacturer->substream_url,
+            'mobile' => $manufacturer->mobile_url,
+            default  => throw new Exception("Invalid streaming type"),
+        };
+
+        if (empty($template)) {
+            throw new Exception("Streaming URL template not configured for this manufacturer");
+        }
+
+        if (empty($nvrData->username) || empty($nvrData->password)) {
+            throw new Exception("Username or password is missing in the selected NVR");
+        }
+
+        $replacements = [
+            '<username>'  => rawurlencode($nvrData->username),
+            '<password>'  => rawurlencode($nvrData->password),
+            '<ip_address>' => $nvrData->ip_address,
+            '<port>'       => $port ?: 80,
+            '<channelNo>'  => $channelNo,
+        ];
+
+        return str_replace(
+            array_keys($replacements),
+            array_values($replacements),
+            $template
+        );
+    }
+
+
     /**
      * @OA\Post(
      *     path="/api/CameraInsert",
@@ -88,11 +128,11 @@ class CameraController extends Controller
      *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
      *             @OA\Property(property="channel_no", type="string", example="1"),
-     *             @OA\Property(property="port", type="integer", example=554, nullable=true),
+     *             @OA\Property(property="port", type="integer", example=80, nullable=true),
      *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
      *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="installed_date", type="string", format="date", example="2026-01-15", nullable=true),
-     *             @OA\Property(property="streaming_type", type="string", example="", nullable=true),
+     *             @OA\Property(property="streaming_type", type="string", enum={"main", "sub", "mobile"}, example="main", nullable=true),
      *             @OA\Property(property="streaming_url", type="string", example="", nullable=true),
      *             @OA\Property(property="latitude", type="number", format="float", example=11.0168, nullable=true),
      *             @OA\Property(property="longitude", type="number", format="float", example=76.9558, nullable=true),
@@ -114,29 +154,57 @@ class CameraController extends Controller
      */
     public function Insert(Request $request)
     {
+        $request->validate([
+            'name' => 'required|string',
+            'nvr_id' => 'required|exists:nvr,id',
+            'channel_no' => 'required',
+            'streaming_type' => 'required|in:main,sub,mobile',
+            'port' => 'nullable|integer|min:1|max:65535',
+        ]);
+
         try {
-            $data = new camera();
-            $data = $request->only($data->fillable);
+            $model = new camera();
+            $data = $request->only($model->fillable);
 
             if (camera::where('name', $data["name"])->count() > 0) {
-                return response(["Type" => "E", "Message" => "Record already exits"]);
-            } else {
-
-                // Fetch IP address from selected NVR
-                $nvrData = nvr::findOrFail($data["nvr_id"]);
-
-                $data["ip_address"] = $nvrData->ip_address;
-
-                $result = camera::create($data);
-
                 return response([
-                    "Type" => "S",
-                    "Message" => "Created successfully",
-                    "Id" => $result["id"]
+                    "Type" => "E",
+                    "Message" => "Record already exists"
                 ]);
             }
+
+            // Fetch NVR and manufacturer
+            $nvrData = nvr::with('manufacturer')
+                ->findOrFail($data["nvr_id"]);
+
+            // Default port is 80
+            $data["port"] = !empty($data["port"]) ? $data["port"] : 80;
+
+            // Get IP and manufacturer from selected NVR
+            $data["ip_address"] = $nvrData->ip_address;
+            $data["manufacturer_id"] = $nvrData->manufacturer_id;
+
+            // Generate streaming URL automatically
+            $data["streaming_url"] = $this->generateStreamingUrl(
+                $nvrData,
+                $data["streaming_type"],
+                $data["channel_no"],
+                $data["port"]
+            );
+
+            $result = camera::create($data);
+
+            return response([
+                "Type" => "S",
+                "Message" => "Created successfully",
+                "Id" => $result["id"]
+            ]);
+
         } catch (Exception $e) {
-            return response(["Type" => "E", "Message" => $e->getMessage()]);
+            return response([
+                "Type" => "E",
+                "Message" => $e->getMessage()
+            ]);
         }
     }
 
@@ -158,12 +226,11 @@ class CameraController extends Controller
      *             @OA\Property(property="branch_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="nvr_id", type="string", format="uuid", example=""),
      *             @OA\Property(property="channel_no", type="string", example="1"),
-     *             @OA\Property(property="port", type="integer", example=554, nullable=true),
+     *             @OA\Property(property="port", type="integer", example=80, nullable=true),
      *             @OA\Property(property="camera_type", type="string", example="", nullable=true),
      *             @OA\Property(property="location_id", type="string", format="uuid", example="", nullable=true),
      *             @OA\Property(property="installed_date", type="string", format="date", example="2026-01-15", nullable=true),
-     *             @OA\Property(property="streaming_type", type="string", example="", nullable=true),
-     *             @OA\Property(property="streaming_url", type="string", example="", nullable=true),
+     *             @OA\Property(property="streaming_type", type="string", enum={"main", "sub", "mobile"}, example="main"),
      *             @OA\Property(property="latitude", type="number", format="float", example=11.0168, nullable=true),
      *             @OA\Property(property="longitude", type="number", format="float", example=76.9558, nullable=true),
      *             @OA\Property(property="display_order", type="integer", format="int64", example=1, nullable=true),
@@ -178,33 +245,66 @@ class CameraController extends Controller
      */
     public function Update(Request $request)
     {
+        $request->validate([
+            'id' => 'required|exists:camera,id',
+            'name' => 'required|string',
+            'nvr_id' => 'required|exists:nvr,id',
+            'channel_no' => 'required',
+            'streaming_type' => 'required|in:main,sub,mobile',
+            'port' => 'nullable|integer|min:1|max:65535',
+        ]);
+
         try {
-            $data = new camera();
-            $data = $request->only($data->fillable);
+            $model = new camera();
+            $data = $request->only($model->fillable);
+
+            $cameraData = camera::findOrFail($data['id']);
 
             if (
                 camera::where('id', '!=', $data["id"])
                     ->where('name', $data["name"])
                     ->count() > 0
             ) {
-                return response(["Type" => "E", "Message" => "Record already exits"]);
-            } else {
-
-                // Fetch IP address from selected NVR
-                $nvrData = nvr::findOrFail($data["nvr_id"]);
-
-                $data["ip_address"] = $nvrData->ip_address;
-
-                camera::findOrFail($data['id'])->update($data);
-
                 return response([
-                    "Type" => "S",
-                    "Message" => "Updated successfully",
-                    "Id" => $data['id']
+                    "Type" => "E",
+                    "Message" => "Record already exists"
                 ]);
             }
+
+            // Fetch NVR and manufacturer
+            $nvrData = nvr::with('manufacturer')
+                ->findOrFail($data["nvr_id"]);
+
+            // Keep existing port if not provided; otherwise default to 80
+            $data["port"] = !empty($data["port"])
+                ? $data["port"]
+                : ($cameraData->port ?: 80);
+
+            // Get IP and manufacturer from selected NVR
+            $data["ip_address"] = $nvrData->ip_address;
+            $data["manufacturer_id"] = $nvrData->manufacturer_id;
+
+            // Regenerate streaming URL
+            $data["streaming_url"] = $this->generateStreamingUrl(
+                $nvrData,
+                $data["streaming_type"],
+                $data["channel_no"],
+                $data["port"]
+            );
+
+            $cameraData->update($data);
+
+            return response([
+                "Type" => "S",
+                "Message" => "Updated successfully",
+                "Id" => $data['id']
+            ]);
+
         } catch (Exception $e) {
-            return response(["Type" => "E", "Message" => $e->getMessage()]);
+            return response([
+                "Type" => "E",
+                "Message" => $e->getMessage()
+            ]);
         }
     }
 

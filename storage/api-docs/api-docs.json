@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "https://vms.camlytix.ai/admin/",
+            "url": "http://127.0.0.1:8000/",
             "description": "Main API Server"
         }
     ],
@@ -1098,7 +1098,7 @@
                                     },
                                     "port": {
                                         "type": "integer",
-                                        "example": 554,
+                                        "example": 80,
                                         "nullable": true
                                     },
                                     "camera_type": {
@@ -1120,7 +1120,12 @@
                                     },
                                     "streaming_type": {
                                         "type": "string",
-                                        "example": "",
+                                        "enum": [
+                                            "main",
+                                            "sub",
+                                            "mobile"
+                                        ],
+                                        "example": "main",
                                         "nullable": true
                                     },
                                     "streaming_url": {
@@ -1255,7 +1260,7 @@
                                     },
                                     "port": {
                                         "type": "integer",
-                                        "example": 554,
+                                        "example": 80,
                                         "nullable": true
                                     },
                                     "camera_type": {
@@ -1277,13 +1282,12 @@
                                     },
                                     "streaming_type": {
                                         "type": "string",
-                                        "example": "",
-                                        "nullable": true
-                                    },
-                                    "streaming_url": {
-                                        "type": "string",
-                                        "example": "",
-                                        "nullable": true
+                                        "enum": [
+                                            "main",
+                                            "sub",
+                                            "mobile"
+                                        ],
+                                        "example": "main"
                                     },
                                     "latitude": {
                                         "type": "number",
@@ -3751,6 +3755,16 @@
                                         "example": "",
                                         "nullable": true
                                     },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
                                     "location_id": {
                                         "type": "string",
                                         "format": "uuid",
@@ -3861,6 +3875,16 @@
                                         "nullable": true
                                     },
                                     "ip_address": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "",
+                                        "nullable": true
+                                    },
+                                    "password": {
                                         "type": "string",
                                         "example": "",
                                         "nullable": true

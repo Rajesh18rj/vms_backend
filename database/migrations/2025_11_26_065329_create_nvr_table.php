@@ -24,6 +24,9 @@ return new class extends Migration
 
             $table->string("ip_address")->nullable();
 
+            $table->string("username")->nullable();
+            $table->string("password")->nullable();
+
             $table->uuid("location_id")->nullable()->index();
             $table->foreign("location_id")
                 ->references("id")
@@ -33,6 +36,9 @@ return new class extends Migration
             $table->date("installed_date")->nullable();
 
             $table->unsignedBigInteger("display_order")->default(0);
+
+            $table->string("username")->nullable();
+            $table->string("password")->nullable();
         });
     }
 
