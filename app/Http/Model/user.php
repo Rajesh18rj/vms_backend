@@ -19,6 +19,15 @@ class user extends Authenticatable
     {
         return  $this->belongsTo('App\Http\Model\user_role', "user_role_id", "id");
     }
+
+    public function module_permissions()
+    {
+        return $this->hasMany(
+            'App\Http\Model\user_module_permission',
+            'user_id',
+            'id'
+        )->orderBy('display_order', 'ASC');
+    }
     protected  static function boot()
     {
         static::creating(function ($model) {

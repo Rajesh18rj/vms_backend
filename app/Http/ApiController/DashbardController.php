@@ -888,91 +888,61 @@ class DashbardController extends Controller
         }
     }
 
-    /**
-     * @OA\Get(
-     *     path="/api/DashBoardChartList",
-     *     summary="Get dashBoard",
-     *     tags={"DashBoard"},
-     *     security={{"bearerAuth":{}}},
-     *
-     *     @OA\Response(
-     *         response=200,
-     *         description="DashBoard data"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Data not found"
-     *     ),
-     *     @OA\Response(
-     *         response=500,
-     *         description="Internal server error"
-     *     )
-     * )
-     */
-    public function DashBoardChartList()
-    {
-        try {
-            $qry = '
-                select
-                    SUM(tbl.working) as working,
-                    SUM(tbl.non_working) as non_working
-                from
-                (select
-                    count(c.id) as working,
-                    0 as non_working
-                from
-                    camera c
-                where
-                    c.is_working = 1
+/**
+ * @OA\Get(
+ *     path="/api/DashBoardChartList",
+ *     summary="Get Dashboard Chart Data",
+ *     tags={"DashBoard"},
+ *     security={{"bearerAuth":{}}},
+ *     @OA\Response(
+ *         response=200,
+ *         description="Dashboard data"
+ *     ),
+ *     @OA\Response(
+ *         response=404,
+ *         description="Data not found"
+ *     ),
+ *     @OA\Response(
+ *         response=500,
+ *         description="Internal server error"
+ *     )
+ * )
+ */
+public function DashBoardChartList()
+{
+    try {
 
-                union all
+        // Camera Working Status
+        $camera = DB::table('camera')
+            ->selectRaw("
+                COUNT(CASE WHEN working_status = 1 THEN 1 END) AS working,
+                COUNT(CASE WHEN working_status = 0 THEN 1 END) AS non_working
+            ")
+            ->first();
 
-                select
-                    0 as working,
-                    count(c.id) as non_working
-                from
-                    camera c
-                where
-                    c.is_working = 0) as tbl
+        // NVR Working Status
+        $nvr = DB::table('nvr')
+            ->selectRaw("
+                COUNT(CASE WHEN working_status = 1 THEN 1 END) AS working,
+                COUNT(CASE WHEN working_status = 0 THEN 1 END) AS non_working
+            ")
+            ->first();
 
-            ';
-            $camrea = DB::select($qry);
+        $result = [
+            'camrea' => [$camera],
+            'nvr' => [$nvr],
+        ];
 
-            $qry1 = '
-                select
-                    SUM(tbl.working) as working,
-                    SUM(tbl.non_working) as non_working
-                from
-                (select
-                    count(c.id) as working,
-                    0 as non_working
-                from
-                    nvr c
-                where
-                    c.is_working = 1
+        return response()->json($result, 200);
 
-                union all
+    } catch (Exception $e) {
 
-                select
-                    0 as working,
-                    count(c.id) as non_working
-                from
-                    nvr c
-                where
-                    c.is_working = 0) as tbl
-
-            ';
-            $nvr = DB::select($qry1);
-            $result = [
-                'camrea' => $camrea,
-                'nvr' => $nvr,
-            ];
-
-            return response($result);
-        } catch (Exception $e) {
-            return response(['Type' => 'E', 'Message' => $e->getMessage()]);
-        }
+        return response()->json([
+            'Type' => 'E',
+            'Message' => $e->getMessage()
+        ], 500);
     }
+}
 
     /**
      * @OA\Get(

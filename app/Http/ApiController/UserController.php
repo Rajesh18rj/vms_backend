@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Http\Model\user_module_permission;
 
 /**
  * @OA\Info(
@@ -95,7 +96,21 @@ class UserController extends Controller
      */
     public function ById($id)
     {
-        $data = user::find($id);
+        $data = user::with([
+            'user_role',
+            'module_permissions'
+        ])->find($id);
+
+        if (!$data) {
+            return response([
+                'Type' => 'E',
+                'Message' => 'User not found'
+            ], 404);
+        }
+
+        $data->module_permissions = $data->module_permissions
+            ->pluck('permission_key')
+            ->values();
 
         return response($data);
     }
@@ -126,32 +141,94 @@ class UserController extends Controller
      */
     public function Insert(Request $request)
     {
+        $request->validate([
+            'module_permissions' => 'sometimes|array',
+            'module_permissions.*' => 'string|in:master,camera,user,favourites,record_view',
+        ]);
+
         try {
+
+            // Get module permissions separately
+            $modulePermissions = $request->input('module_permissions', []);
+
+            // Get user fields
             $data = new user();
             $data = $request->only($data->fillable);
-            if (user::where('user_role_id', $data['user_role_id'])->where('email', $data['email'])->count() > 0) {
-                return response(['Type' => 'E', 'Message' => $data['email'].' already exits']);
-            } else {
-                $new_password = rand(100000, 999999);
-                $data['password'] = Crypt::encryptString($data['password']);
-                $data['confirm_password'] = Crypt::encryptString($data['password']);
 
-                $view = view('Otp', ["new_password" => $new_password]);
-                $view->render();
-                $Mail = MailHelper::SendMail($data['email'], "Otp password", $view);
-                if($Mail['Type'] == 'S'){
-                    $result = user::create($data);
-                    return response(['Type' => 'S', 'Message' => 'Created successfully', 'Id' => $result['id']]);
-                }
-                else{
-                    return response(['Type' => 'E', 'Message' => $Mail['Message']]);
-                }
+            // IMPORTANT: Do not insert permissions into user table
+            unset($data['module_permissions']);
+
+            // Check duplicate email
+            if (
+                user::where('user_role_id', $data['user_role_id'])
+                    ->where('email', $data['email'])
+                    ->exists()
+            ) {
+                return response([
+                    'Type' => 'E',
+                    'Message' => $data['email'] . ' already exists'
+                ]);
             }
+
+            // Keep original password before encryption
+            $plainPassword = $data['password'];
+
+            $data['password'] = Crypt::encryptString($plainPassword);
+            $data['confirm_password'] = Crypt::encryptString($plainPassword);
+
+            // Send OTP email
+            $new_password = rand(100000, 999999);
+
+            $view = view('Otp', [
+                'new_password' => $new_password
+            ]);
+
+            $view->render();
+
+            $Mail = MailHelper::SendMail(
+                $data['email'],
+                'Otp password',
+                $view
+            );
+
+            if ($Mail['Type'] == 'S') {
+
+                $result = DB::transaction(function () use ($data, $modulePermissions) {
+
+                    // Create user
+                    $user = user::create($data);
+
+                    // Save selected permissions separately
+                    $this->SyncModulePermissions(
+                        $user,
+                        $modulePermissions
+                    );
+
+                    return $user;
+                });
+
+                return response([
+                    'Type' => 'S',
+                    'Message' => 'Created successfully',
+                    'Id' => $result->id
+                ]);
+
+            } else {
+
+                return response([
+                    'Type' => 'E',
+                    'Message' => $Mail['Message']
+                ]);
+            }
+
         } catch (Exception $e) {
-            return response(['Type' => 'E', 'Message' => $e->getMessage()]);
+
+            return response([
+                'Type' => 'E',
+                'Message' => $e->getMessage()
+            ]);
         }
     }
-
     /**
      * @OA\Put(
      *     path="/api/UserUpdate",
@@ -178,18 +255,65 @@ class UserController extends Controller
      */
     public function Update(Request $request)
     {
+        $request->validate([
+            'id' => 'required',
+            'module_permissions' => 'sometimes|array',
+            'module_permissions.*' => 'string|in:master,camera,user,favourites,record_view',
+        ]);
+
         try {
+
+            // Extract permissions separately
+            $modulePermissions = $request->input('module_permissions', []);
+
+            // Get user fields
             $data = new user();
             $data = $request->only($data->fillable);
-            if (user::where('id', '!=', $data['id'])->where('email', $data['email'])->count() > 0) {
-                return response(['Type' => 'E', 'Message' => $data['email'].' already exits']);
-            } else {
-                user::findOrFail($data['id'])->update($data);
 
-                return response(['Type' => 'S', 'Message' => 'Updated successfully', 'Id' => $data['id']]);
+            // IMPORTANT: Do not update permissions in user table
+            unset($data['module_permissions']);
+
+            // Check duplicate email
+            if (
+                user::where('id', '!=', $data['id'])
+                    ->where('email', $data['email'])
+                    ->exists()
+            ) {
+                return response([
+                    'Type' => 'E',
+                    'Message' => $data['email'] . ' already exists'
+                ]);
             }
+
+            $result = DB::transaction(function () use ($data, $modulePermissions) {
+
+                // Find existing user
+                $user = user::findOrFail($data['id']);
+
+                // Update user details
+                $user->update($data);
+
+                // Synchronize module permissions
+                $this->SyncModulePermissions(
+                    $user,
+                    $modulePermissions
+                );
+
+                return $user;
+            });
+
+            return response([
+                'Type' => 'S',
+                'Message' => 'Updated successfully',
+                'Id' => $result->id
+            ]);
+
         } catch (Exception $e) {
-            return response(['Type' => 'E', 'Message' => $e->getMessage()]);
+
+            return response([
+                'Type' => 'E',
+                'Message' => $e->getMessage()
+            ]);
         }
     }
 
@@ -252,8 +376,8 @@ class UserController extends Controller
             $email = $request->email;
             $password = $request->password;
 
-            // Find existing user
-            $data = User::with('user_role')
+            // Find existing user with role
+            $data = user::with('user_role')
                 ->where('email', $email)
                 ->first();
 
@@ -283,14 +407,27 @@ class UserController extends Controller
             // Generate API token
             $apiToken = Str::random(80);
 
-            // Update existing user's API token
+            // Update actual logged-in user's API token
             DB::table('user')
-                ->where('id', 'b5cec1c6-8783-4e60-b88b-d49d8ae658a7')
+                ->where('id', $data->id)
                 ->update([
                     'api_token' => $apiToken,
                 ]);
 
             $data->api_token = $apiToken;
+
+            // Get module permissions
+            $modulePermissions = [];
+
+            if (
+                $data->user_role &&
+                $data->user_role->name !== 'Super Admin'
+            ) {
+                $modulePermissions = $data->module_permissions()
+                    ->orderBy('display_order', 'ASC')
+                    ->pluck('permission_key')
+                    ->toArray();
+            }
 
             // Save device login information
             if ($request->filled('device_id')) {
@@ -315,11 +452,23 @@ class UserController extends Controller
                 );
             }
 
+            // Prepare user response
+            $userData = $data->toArray();
+
+            // Add module permissions
+            $userData['module_permissions'] = $modulePermissions;
+
+            // Don't expose password information
+            unset(
+                $userData['password'],
+                $userData['confirm_password']
+            );
+
             return response([
                 'Type' => 'S',
                 'Message' => 'Login successfully',
                 'AdditionalData' => [
-                    'User' => $data,
+                    'User' => $userData,
                 ],
             ]);
 
@@ -547,29 +696,56 @@ class UserController extends Controller
     public function NewUserInsert(Request $request)
     {
         try {
-            $user = new user();
-            $data = $request->only($user->getFillable());
-            $exists = user::where('user_role_id', $data['user_role_id'])
-                ->where('email', $data['email'])
-                ->exists();
-            if ($exists) {
-                return response(['Type' => 'E', 'Message' => $data['email'].' already exists']);
-            }
-
-            $defaultPassword = 'Login@123';
-            $data['password'] = Crypt::encryptString($defaultPassword);
-            $data['confirm_password'] = Crypt::encryptString($defaultPassword);
-
-            // Create user
-            $result = user::create($data);
-
-            return response(['Type' => 'S', 'Message' => 'User created successfully', 'Id' => $result->id,
+            $validated = $request->validate([
+                'first_name' => 'required',
+                'last_name' => 'required',
+                'email' => 'required|email',
+                'user_role_id' => 'required',
+                'notification' => 'nullable',
+                'module_permissions' => 'nullable|array',
+                'module_permissions.*' => 'in:master,camera,user,favourites,record_view',
             ]);
+
+            return DB::transaction(function () use ($validated) {
+
+                $exists = user::where('email', $validated['email'])->exists();
+
+                if ($exists) {
+                    return response([
+                        'Type' => 'E',
+                        'Message' => $validated['email'] . ' already exists'
+                    ]);
+                }
+
+                $defaultPassword = 'Login@123';
+
+                // Remove permissions before inserting into user table
+                $modulePermissions = $validated['module_permissions'] ?? [];
+
+                unset($validated['module_permissions']);
+
+                $validated['password'] = Crypt::encryptString($defaultPassword);
+                $validated['confirm_password'] = Crypt::encryptString($defaultPassword);
+
+                $result = user::create($validated);
+
+                // Insert permissions into separate table
+                $this->SyncModulePermissions($result, $modulePermissions);
+
+                return response([
+                    'Type' => 'S',
+                    'Message' => 'User created successfully',
+                    'Id' => $result->id,
+                ]);
+            });
+
         } catch (Exception $e) {
-            return response(['Type' => 'E', 'Message' => $e->getMessage()]);
+            return response([
+                'Type' => 'E',
+                'Message' => $e->getMessage()
+            ], 500);
         }
     }
-
     /**
      * @OA\Post(
      *     path="/api/DecryptPassword",
@@ -637,6 +813,56 @@ class UserController extends Controller
             }
         } catch (Exception $e) {
             return response(['Type' => 'E', 'Message' => $e->getMessage()]);
+        }
+    }
+
+    private function GetAvailableModulePermissions()
+    {
+        return [
+            'master' => 1,
+            'camera' => 2,
+            'user' => 3,
+            'favourites' => 4,
+            'record_view' => 5,
+        ];
+    }
+
+    private function SyncModulePermissions($user, array $permissions = [])
+    {
+        $user->load('user_role');
+
+        // Super Admin automatically gets all permissions
+        if (
+            $user->user_role &&
+            $user->user_role->name === 'Super Admin'
+        ) {
+            user_module_permission::where('user_id', $user->id)->delete();
+
+            return;
+        }
+
+        $availablePermissions = $this->GetAvailableModulePermissions();
+
+        $permissions = array_values(array_unique($permissions));
+
+        $permissions = array_intersect(
+            $permissions,
+            array_keys($availablePermissions)
+        );
+
+        // Delete previous permissions
+        user_module_permission::where('user_id', $user->id)->delete();
+
+        // Insert new permissions
+        foreach ($permissions as $permission) {
+
+            user_module_permission::create([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'permission_key' => $permission,
+                'display_order' => $availablePermissions[$permission],
+                'created_at' => now(),
+            ]);
         }
     }
 }
