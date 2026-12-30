@@ -30,4 +30,13 @@ class camera extends BaseModel
     {
         return $this->belongsTo(location::class, 'location_id', 'id');
     }
+
+    public function user_cameras()
+    {
+        return $this->hasMany(
+            'App\Http\Model\user_camera',
+            'camera_id',
+            'id'
+        );
+    }
 }

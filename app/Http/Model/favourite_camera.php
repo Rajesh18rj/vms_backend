@@ -11,13 +11,21 @@ class favourite_camera extends BaseModel
     protected $guarded = [];
     public $timestamps = false;
 
-    public function user()
+    public function favourite_camera_users()
     {
-        return $this->belongsTo(user::class, 'assigned_by_id', 'id');
+        return $this->hasMany(
+            favourite_camera_user::class,
+            'favourite_camera_id',
+            'id'
+        );
     }
 
-    public function details()
+    public function favourite_camera_details()
     {
-        return $this->hasMany(favourite_camera_detail::class, 'favourite_camera_id');
+        return $this->hasMany(
+            favourite_camera_detail::class,
+            'favourite_camera_id',
+            'id'
+        );
     }
 }

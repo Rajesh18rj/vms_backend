@@ -31,6 +31,8 @@ Route::middleware('APIToken')->group(function () {
     Route::post('ChangePassword', 'UserController@ChangePassword');
     Route::post('DecryptPassword', 'UserController@DecryptPassord');
     Route::Put('RefreshOneSignalUpdate', 'UserController@RefreshOneSignalUpdate');
+    Route::get('UserCameraPermissionList/{user_id}', 'UserController@UserCameraPermissionList');
+    Route::post('UserCameraPermissionSave', 'UserController@UserCameraPermissionSave');
 
     Route::get('AppSettingsList', 'AppSettingsController@List');
     Route::get('AppSettingsById/{id}', 'AppSettingsController@ById');
@@ -94,12 +96,24 @@ Route::middleware('APIToken')->group(function () {
     Route::put('/CameraStatusUpdate', 'CameraController@CameraStatusUpdate');
 
 
+    // Favourite Camera
     Route::get('FavouriteCameraList', 'FavouriteCameraController@List');
     Route::get('FavouriteCameraById/{id}', 'FavouriteCameraController@ById');
     Route::post('FavouriteCameraInsert', 'FavouriteCameraController@Insert');
     Route::put('FavouriteCameraUpdate', 'FavouriteCameraController@Update');
     Route::delete('FavouriteCameraDelete/{id}', 'FavouriteCameraController@Delete');
-    Route::get('FavouriteCameraDetailList', 'FavouriteCameraController@FavouriteCameraDetailList');
+
+// Favourite Camera Details
+    Route::get('FavouriteCameraDetailList', 'FavouriteCameraController@DetailList');
+    Route::get('FavouriteCameraDetailById/{id}', 'FavouriteCameraController@DetailById');
+    Route::post('FavouriteCameraDetailInsert', 'FavouriteCameraController@DetailInsert');
+    Route::put('FavouriteCameraDetailUpdate', 'FavouriteCameraController@DetailUpdate');
+    Route::delete('FavouriteCameraDetailDelete/{id}', 'FavouriteCameraController@DetailDelete');
+
+// Favourite Camera User Assignment
+    Route::get('FavouriteCameraAssignedUserList/{favourite_camera_id}', 'FavouriteCameraController@AssignedUserList');
+    Route::post('FavouriteCameraAssignUsers', 'FavouriteCameraController@AssignUsers');
+    Route::delete('FavouriteCameraUnassignUser/{id}', 'FavouriteCameraController@UnassignUser');
 
 
 //    Route::get('PersonList', 'PersonController@List');

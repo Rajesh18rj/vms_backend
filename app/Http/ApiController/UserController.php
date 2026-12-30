@@ -5,6 +5,7 @@ namespace App\Http\ApiController;
 use App\Helper\MailHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Model\user;
+use App\Http\Model\user_camera;
 use App\Http\Model\user_login_info;
 use App\Http\Model\user_role;
 use Exception;
@@ -863,6 +864,298 @@ class UserController extends Controller
                 'display_order' => $availablePermissions[$permission],
                 'created_at' => now(),
             ]);
+        }
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/UserCameraPermissionList/{user_id}",
+     *     operationId="UserCameraPermissionList",
+     *     tags={"User"},
+     *     summary="Get camera hierarchy and assigned camera permissions",
+     *     security={{"bearerAuth":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="user_id",
+     *         in="path",
+     *         required=true,
+     *         @OA\Schema(type="string", format="uuid")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Camera permission hierarchy"
+     *     )
+     * )
+     */
+    public function UserCameraPermissionList($user_id)
+    {
+        try {
+
+            $user = user::with('user_role')->find($user_id);
+
+            if (!$user) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'User not found'
+                ], 404);
+            }
+
+            $cameraRows = DB::table('branch as b')
+                ->leftJoin('block as bl', 'bl.branch_id', '=', 'b.id')
+                ->leftJoin('floor as f', 'f.block_id', '=', 'bl.id')
+                ->leftJoin('location as l', 'l.floor_id', '=', 'f.id')
+                ->leftJoin('nvr as n', 'n.location_id', '=', 'l.id')
+                ->leftJoin('camera as c', 'c.nvr_id', '=', 'n.id')
+                ->select(
+                    'b.id as branch_id',
+                    'b.name as branch_name',
+
+                    'bl.id as block_id',
+                    'bl.name as block_name',
+
+                    'f.id as floor_id',
+                    'f.name as floor_name',
+
+                    'l.id as location_id',
+                    'l.name as location_name',
+
+                    'n.id as nvr_id',
+                    'n.asset_number as nvr_name',
+
+                    'c.id as camera_id',
+                    'c.name as camera_name'
+                )
+                ->orderBy('b.display_order')
+                ->orderBy('bl.display_order')
+                ->orderBy('f.display_order')
+                ->orderBy('l.display_order')
+                ->orderBy('n.asset_number')
+                ->orderBy('c.name')
+                ->get();
+
+            $branches = [];
+
+            foreach ($cameraRows as $row) {
+
+                $branchId = $row->branch_id;
+
+                if (!isset($branches[$branchId])) {
+                    $branches[$branchId] = [
+                        'id' => $branchId,
+                        'name' => $row->branch_name,
+                        'blocks' => []
+                    ];
+                }
+
+                if (!$row->block_id) {
+                    continue;
+                }
+
+                if (!isset($branches[$branchId]['blocks'][$row->block_id])) {
+                    $branches[$branchId]['blocks'][$row->block_id] = [
+                        'id' => $row->block_id,
+                        'name' => $row->block_name,
+                        'floors' => []
+                    ];
+                }
+
+                if (!$row->floor_id) {
+                    continue;
+                }
+
+                if (!isset($branches[$branchId]['blocks'][$row->block_id]['floors'][$row->floor_id])) {
+                    $branches[$branchId]['blocks'][$row->block_id]['floors'][$row->floor_id] = [
+                        'id' => $row->floor_id,
+                        'name' => $row->floor_name,
+                        'locations' => []
+                    ];
+                }
+
+                if (!$row->location_id) {
+                    continue;
+                }
+
+                if (!isset($branches[$branchId]['blocks'][$row->block_id]['floors'][$row->floor_id]['locations'][$row->location_id])) {
+                    $branches[$branchId]['blocks'][$row->block_id]['floors'][$row->floor_id]['locations'][$row->location_id] = [
+                        'id' => $row->location_id,
+                        'name' => $row->location_name,
+                        'nvrs' => []
+                    ];
+                }
+
+                if (!$row->nvr_id) {
+                    continue;
+                }
+
+                $locationPath = &$branches[$branchId]['blocks'][$row->block_id]['floors'][$row->floor_id]['locations'][$row->location_id];
+
+                if (!isset($locationPath['nvrs'][$row->nvr_id])) {
+                    $locationPath['nvrs'][$row->nvr_id] = [
+                        'id' => $row->nvr_id,
+                        'name' => $row->nvr_name,
+                        'cameras' => []
+                    ];
+                }
+
+                if ($row->camera_id) {
+                    $locationPath['nvrs'][$row->nvr_id]['cameras'][$row->camera_id] = [
+                        'id' => $row->camera_id,
+                        'name' => $row->camera_name
+                    ];
+                }
+
+                unset($locationPath);
+            }
+
+            // Get camera assignments for the selected user.
+            $assignedCameras = user_camera::where('user_id', $user_id)
+                ->pluck('camera_id')
+                ->toArray();
+
+            // Convert nested associative arrays into indexed arrays.
+            $branches = array_values(array_map(function ($branch) {
+
+                $branch['blocks'] = array_values(array_map(function ($block) {
+
+                    $block['floors'] = array_values(array_map(function ($floor) {
+
+                        $floor['locations'] = array_values(array_map(function ($location) {
+
+                            $location['nvrs'] = array_values(array_map(function ($nvr) {
+                                $nvr['cameras'] = array_values($nvr['cameras']);
+                                return $nvr;
+                            }, $location['nvrs']));
+
+                            return $location;
+
+                        }, $floor['locations']));
+
+                        return $floor;
+
+                    }, $block['floors']));
+
+                    return $block;
+
+                }, $branch['blocks']));
+
+                return $branch;
+
+            }, $branches));
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Camera hierarchy retrieved successfully',
+                'data' => [
+                    'branches' => $branches,
+                    'assigned_camera_ids' => $assignedCameras
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+
+            \Log::error('UserCameraPermissionList Error', [
+                'user_id' => $user_id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/UserCameraPermissionSave",
+     *     operationId="UserCameraPermissionSave",
+     *     tags={"User"},
+     *     summary="Save user camera permissions",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"user_id", "camera_ids"},
+     *             @OA\Property(
+     *                 property="user_id",
+     *                 type="string",
+     *                 format="uuid"
+     *             ),
+     *             @OA\Property(
+     *                 property="camera_ids",
+     *                 type="array",
+     *                 @OA\Items(type="string", format="uuid")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Camera permissions saved successfully"
+     *     )
+     * )
+     */
+    public function UserCameraPermissionSave(Request $request)
+    {
+        try {
+
+            $request->validate([
+                'user_id' => 'required|uuid|exists:user,id',
+                'camera_ids' => 'present|array',
+                'camera_ids.*' => 'required|uuid|distinct|exists:camera,id',
+            ]);
+
+            DB::beginTransaction();
+
+            $targetUser = user::with('user_role')->findOrFail($request->user_id);
+
+            // Super Admin automatically has access to all cameras.
+            // No individual camera assignments are required.
+            if ($targetUser->user_role && $targetUser->user_role->name === 'Super Admin') {
+
+                user_camera::where('user_id', $targetUser->id)->delete();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Super Admin automatically has access to all cameras.'
+                ]);
+            }
+
+            // Remove existing camera assignments.
+            user_camera::where('user_id', $targetUser->id)->delete();
+
+            // Insert newly selected cameras.
+            foreach (array_unique($request->camera_ids) as $cameraId) {
+
+                user_camera::create([
+                    'id' => (string) \Illuminate\Support\Str::uuid(),
+                    'user_id' => $targetUser->id,
+                    'camera_id' => $cameraId,
+                    'created_by_id' => auth()->id(),
+                    'created_on' => now(),
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Camera permissions saved successfully.'
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+
+            throw $e;
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], 500);
         }
     }
 }

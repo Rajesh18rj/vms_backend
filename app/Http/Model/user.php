@@ -28,6 +28,24 @@ class user extends Authenticatable
             'id'
         )->orderBy('display_order', 'ASC');
     }
+
+    public function user_cameras()
+    {
+        return $this->hasMany(
+            'App\Http\Model\user_camera',
+            'user_id',
+            'id'
+        );
+    }
+
+    public function favourite_camera_users()
+    {
+        return $this->hasMany(
+            favourite_camera_user::class,
+            'user_id',
+            'id'
+        );
+    }
     protected  static function boot()
     {
         static::creating(function ($model) {

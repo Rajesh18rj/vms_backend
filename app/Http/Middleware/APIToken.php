@@ -3,15 +3,14 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Model\user;
 use Illuminate\Support\Facades\DB;
 
 class APIToken
 {
-    /**
-     * Handle an incoming request.
-     */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
         $apiToken = $request->bearerToken();
 
@@ -22,18 +21,31 @@ class APIToken
             ], 401);
         }
 
-        $user = DB::table('user')
+        $userData = DB::table('user')
             ->where('api_token', $apiToken)
             ->first();
 
-        if (!$user) {
+        if (!$userData) {
             return response()->json([
                 "Type" => "E",
                 "Message" => "Not a valid API request."
             ], 401);
         }
 
-        Auth::loginUsingId($user->id);
+        $authenticatedUser = user::find($userData->id);
+
+        if (!$authenticatedUser) {
+            return response()->json([
+                "Type" => "E",
+                "Message" => "User not found."
+            ], 401);
+        }
+
+        Auth::guard('api')->setUser($authenticatedUser);
+
+        $request->setUserResolver(function () use ($authenticatedUser) {
+            return $authenticatedUser;
+        });
 
         return $next($request);
     }
